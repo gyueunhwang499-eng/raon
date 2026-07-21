@@ -21,10 +21,12 @@
       --text-muted: #8c8581;
       --accent-color: #8c7e6c;
       --accent-hover: #6e6252;
+      --accent-light: #f1ebd9;
       --border-color: #eae5db;
       --shadow-soft: 0 16px 36px rgba(140, 133, 129, 0.08);
       --font-serif: 'Playfair Display', 'Noto Sans KR', serif;
       --font-sans: 'Noto Sans KR', sans-serif;
+      --danger-color: #c95d53;
     }
 
     * {
@@ -47,20 +49,21 @@
       justify-content: center;
       align-items: center;
       padding: 20px;
+      position: relative;
     }
 
     /* 일기장 카드 컨테이너 */
     .journal-container {
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       background-color: var(--paper-color);
       border: 1px solid var(--border-color);
-      border-radius: 20px;
+      border-radius: 24px;
       padding: 40px;
       box-shadow: var(--shadow-soft);
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 24px;
       position: relative;
       overflow: hidden;
       animation: journalAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -77,6 +80,47 @@
       }
     }
 
+    /* 상단 액션 바 */
+    .top-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--accent-light);
+      border-color: var(--accent-color);
+      color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .badge {
+      background-color: var(--accent-color);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-left: 4px;
+    }
+
     /* 헤더 스타일링 */
     .journal-header {
       display: flex;
@@ -86,12 +130,32 @@
       padding-bottom: 20px;
     }
 
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .date-badge {
       font-family: var(--font-serif);
       font-size: 0.95rem;
       font-style: italic;
       color: var(--text-muted);
       letter-spacing: 0.5px;
+    }
+
+    .mode-indicator {
+      font-size: 0.8rem;
+      font-weight: 500;
+      background-color: var(--accent-light);
+      color: var(--accent-hover);
+      padding: 4px 10px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .mode-indicator.show {
+      display: inline-block;
     }
 
     .journal-title {
@@ -120,17 +184,15 @@
       min-height: 280px;
       border: none;
       outline: none;
-      resize: none;
+      resize: vertical;
       font-family: var(--font-sans);
       font-size: 1.05rem;
-      line-height: 1.8;
+      line-height: 32.4px;
       color: var(--text-main);
       background: transparent;
       padding: 4px 0;
-      /* 실제 노트 줄 노트 효과 */
       background-image: linear-gradient(rgba(0, 0, 0, 0) 96%, var(--border-color) 4%);
       background-size: 100% 32.4px;
-      line-height: 32.4px;
     }
 
     .journal-textarea::placeholder {
@@ -138,10 +200,16 @@
       font-style: italic;
     }
 
-    /* 저장 버튼 스타일링 */
-    .save-button-wrapper {
+    /* 저장 및 하단 버튼 영역 */
+    .form-footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .char-counter {
+      font-size: 0.85rem;
+      color: var(--text-muted);
     }
 
     .save-button {
@@ -196,7 +264,7 @@
       gap: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
       transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      z-index: 10;
+      z-index: 100;
       opacity: 0;
       pointer-events: none;
     }
@@ -210,6 +278,201 @@
       color: #c4bca2;
     }
 
+    /* 사이드 서랍(Drawer) 오버레이 레이아웃 */
+    .drawer-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(44, 42, 41, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background-color: var(--paper-color);
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-drawer-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-drawer-btn:hover {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 지난 일기 카드 스타일 */
+    .entry-card {
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(140, 133, 129, 0.12);
+      border-color: var(--accent-color);
+    }
+
+    .entry-card.active {
+      border-color: var(--accent-color);
+      background-color: var(--accent-light);
+    }
+
+    .entry-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .entry-card-date {
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .entry-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .card-action-btn.edit-btn:hover {
+      color: var(--accent-hover);
+      background-color: rgba(140, 126, 108, 0.15);
+    }
+
+    .card-action-btn.delete-btn:hover {
+      color: var(--danger-color);
+      background-color: rgba(201, 93, 83, 0.15);
+    }
+
+    .entry-card-snippet {
+      font-size: 0.93rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-all;
+    }
+
+    .entry-card-footer {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(140, 133, 129, 0.2);
+    }
+
+    /* 목록 비어있음 표시 */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      color: #d1c8bd;
+    }
+
+    .empty-state p {
+      font-size: 0.95rem;
+    }
+
     /* 반응형 대응 */
     @media (max-width: 600px) {
       .journal-container {
@@ -218,6 +481,9 @@
       }
       .journal-title {
         font-size: 1.5rem;
+      }
+      .drawer-panel {
+        max-width: 100%;
       }
     }
   </style>
@@ -228,13 +494,30 @@
     <!-- 토스트 알림 메시지 -->
     <div class="toast" id="toast-message" role="alert">
       <i class="fa-solid fa-feather"></i>
-      <span>일기가 로컬 저장소에 저장되었습니다.</span>
+      <span id="toast-text">일기가 저장되었습니다.</span>
+    </div>
+
+    <!-- 상단 액션 바 -->
+    <div class="top-action-bar">
+      <button type="button" class="action-btn" id="new-entry-btn" aria-label="새 일기 작성">
+        <i class="fa-solid fa-pen-nib"></i>
+        <span>새 글 작성</span>
+      </button>
+      
+      <button type="button" class="action-btn" id="list-toggle-btn" aria-label="지난 일기 목록 보기">
+        <i class="fa-solid fa-book-bookmark"></i>
+        <span>지난 기록</span>
+        <span class="badge" id="entries-count-badge">0</span>
+      </button>
     </div>
 
     <!-- 헤더 영역 -->
     <header class="journal-header">
-      <div class="date-badge" id="current-date">July 14, 2026</div>
-      <h1 class="journal-title">오늘의 기록</h1>
+      <div class="header-meta">
+        <div class="date-badge" id="current-date">July 14, 2026</div>
+        <div class="mode-indicator" id="mode-indicator">수정 중</div>
+      </div>
+      <h1 class="journal-title" id="journal-title-text">오늘의 기록</h1>
     </header>
 
     <!-- 일기 입력 폼 -->
@@ -250,54 +533,296 @@
         ></textarea>
       </div>
 
-      <div class="save-button-wrapper">
+      <div class="form-footer">
+        <div class="char-counter" id="char-counter">0 / 2000자</div>
+
         <button type="submit" class="save-button" id="save-button" aria-label="일기 저장">
-          <span>저장하기</span>
+          <span id="save-button-text">저장하기</span>
           <i class="fa-regular fa-paper-plane"></i>
         </button>
       </div>
     </form>
   </main>
 
+  <!-- 지난 일기 슬라이드 서랍(Drawer) -->
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer-panel" id="drawer-panel" role="dialog" aria-modal="true" aria-label="지난 일기 목록">
+      <div class="drawer-header">
+        <h2><i class="fa-solid fa-book-open"></i> 지난 일기 목록</h2>
+        <button type="button" class="close-drawer-btn" id="close-drawer-btn" aria-label="목록 닫기">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="drawer-body" id="entries-list">
+        <!-- 일기 목록이 여기에 동적으로 추가됩니다 -->
+      </div>
+    </div>
+  </div>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // DOM 요소를 미리 획득
       const dateElement = document.getElementById('current-date');
       const formElement = document.getElementById('journal-form');
       const inputElement = document.getElementById('diary-input');
       const toastElement = document.getElementById('toast-message');
+      const toastTextElement = document.getElementById('toast-text');
+      const charCounterElement = document.getElementById('char-counter');
+      const entriesCountBadge = document.getElementById('entries-count-badge');
+      const modeIndicator = document.getElementById('mode-indicator');
+      const saveButtonText = document.getElementById('save-button-text');
+      const journalTitleText = document.getElementById('journal-title-text');
+      
+      const newEntryBtn = document.getElementById('new-entry-btn');
+      const listToggleBtn = document.getElementById('list-toggle-btn');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
+      const entriesListContainer = document.getElementById('entries-list');
 
-      // 1. 오늘 날짜 포맷 표시 (한국어/영어 조합으로 분위기 조성)
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      const today = new Date();
-      dateElement.textContent = today.toLocaleDateString('ko-KR', options);
-
-      // 2. 기존 저장된 일기 데이터 불러오기 (초기 로딩 시 textarea에 복원)
-      const savedEntry = localStorage.getItem('diary_entry');
-      if (savedEntry) {
-        inputElement.value = savedEntry;
-      }
-
-      // 3. 토스트 알림 띄우기 함수
+      let currentEditingId = null;
       let toastTimeout;
-      function showToast() {
+
+      // 1. 저장소 키 정의
+      const STORAGE_KEY = 'raon_diary_entries';
+
+      // 2. 날짜 포맷팅 함수
+      const getFormattedDate = (dateObj = new Date()) => {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        return dateObj.toLocaleDateString('ko-KR', options);
+      };
+
+      dateElement.textContent = getFormattedDate();
+
+      // 3. 이전 버전 단일 데이터 마이그레이션 함수
+      const migrateLegacyData = () => {
+        const legacyEntry = localStorage.getItem('diary_entry');
+        if (legacyEntry && legacyEntry.trim() !== '') {
+          let entries = getEntriesFromStorage();
+          const legacyObj = {
+            id: 'entry_' + Date.now(),
+            dateStr: '2026년 7월 14일 화요일',
+            content: legacyEntry,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          entries.unshift(legacyObj);
+          saveEntriesToStorage(entries);
+          localStorage.removeItem('diary_entry');
+        }
+      };
+
+      // 4. LocalStorage 헬퍼 함수
+      const getEntriesFromStorage = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          console.error('Failed to parse entries from localStorage', e);
+          return [];
+        }
+      };
+
+      const saveEntriesToStorage = (entries) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      };
+
+      // 5. 토스트 메시지 출력
+      const showToast = (message) => {
         clearTimeout(toastTimeout);
+        toastTextElement.textContent = message;
         toastElement.classList.add('show');
         toastTimeout = setTimeout(() => {
           toastElement.classList.remove('show');
         }, 3000);
-      }
+      };
 
-      // 4. 폼 제출(저장) 이벤트 처리
+      // 6. 글자 수 카운터 업데이트
+      const updateCharCounter = () => {
+        const len = inputElement.value.length;
+        charCounterElement.textContent = `${len} / 2000자`;
+      };
+
+      inputElement.addEventListener('input', updateCharCounter);
+
+      // 7. 서랍 열기 / 닫기 컨트롤
+      const openDrawer = () => {
+        renderEntriesList();
+        drawerBackdrop.classList.add('open');
+      };
+
+      const closeDrawer = () => {
+        drawerBackdrop.classList.remove('open');
+      };
+
+      listToggleBtn.addEventListener('click', openDrawer);
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === drawerBackdrop) closeDrawer();
+      });
+
+      // 8. 일기 삭제 함수
+      window.deleteDiaryEntry = (id, event) => {
+        if (event) event.stopPropagation();
+        if (!confirm('이 일기를 삭제하시겠습니까?')) return;
+
+        let entries = getEntriesFromStorage();
+        entries = entries.filter(item => item.id !== id);
+        saveEntriesToStorage(entries);
+
+        if (currentEditingId === id) {
+          resetToNewEntryMode();
+        }
+
+        renderEntriesList();
+        updateBadgeCount();
+        showToast('일기가 삭제되었습니다.');
+      };
+
+      // 9. 일기 불러오기 (편집 모드)
+      window.loadDiaryEntry = (id, event) => {
+        if (event) event.stopPropagation();
+
+        const entries = getEntriesFromStorage();
+        const target = entries.find(item => item.id === id);
+        if (!target) return;
+
+        currentEditingId = target.id;
+        inputElement.value = target.content;
+        dateElement.textContent = target.dateStr;
+        
+        modeIndicator.classList.add('show');
+        saveButtonText.textContent = '수정 완료';
+        journalTitleText.textContent = '일기 수정';
+
+        updateCharCounter();
+        closeDrawer();
+        showToast('선택한 일기를 불러왔습니다.');
+      };
+
+      // 10. 새 일기 작성 모드로 초기화
+      const resetToNewEntryMode = () => {
+        currentEditingId = null;
+        inputElement.value = '';
+        dateElement.textContent = getFormattedDate();
+        modeIndicator.classList.remove('show');
+        saveButtonText.textContent = '저장하기';
+        journalTitleText.textContent = '오늘의 기록';
+        updateCharCounter();
+      };
+
+      newEntryBtn.addEventListener('click', () => {
+        resetToNewEntryMode();
+        showToast('새 글 작성 모드로 전환되었습니다.');
+      });
+
+      // 11. 배지 개수 업데이트
+      const updateBadgeCount = () => {
+        const entries = getEntriesFromStorage();
+        entriesCountBadge.textContent = entries.length;
+      };
+
+      // 12. 지난 일기 목록 렌더링
+      const renderEntriesList = () => {
+        const entries = getEntriesFromStorage();
+        updateBadgeCount();
+
+        if (entries.length === 0) {
+          entriesListContainer.innerHTML = `
+            <div class="empty-state">
+              <i class="fa-regular fa-folder-open"></i>
+              <p>아직 작성된 일기가 없습니다.<br>오늘의 순간을 첫 일기로 기록해 보세요!</p>
+            </div>
+          `;
+          return;
+        }
+
+        entriesListContainer.innerHTML = entries.map(item => {
+          const isActive = item.id === currentEditingId;
+          const timeString = new Date(item.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+          return `
+            <div class="entry-card ${isActive ? 'active' : ''}" onclick="loadDiaryEntry('${item.id}', event)">
+              <div class="entry-card-header">
+                <span class="entry-card-date">${item.dateStr}</span>
+                <div class="entry-card-actions">
+                  <button type="button" class="card-action-btn edit-btn" title="수정" onclick="loadDiaryEntry('${item.id}', event)">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button type="button" class="card-action-btn delete-btn" title="삭제" onclick="deleteDiaryEntry('${item.id}', event)">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="entry-card-snippet">${escapeHtml(item.content)}</div>
+              <div class="entry-card-footer">
+                <span><i class="fa-regular fa-clock"></i> ${timeString}</span>
+                ${isActive ? '<span><strong>(작성 중)</strong></span>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // HTML 이스케이프 함수 (보안 처리)
+      const escapeHtml = (str) => {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      };
+
+      // 13. 폼 제출 (저장 / 수정) 처리
       formElement.addEventListener('submit', (e) => {
         e.preventDefault();
-        const content = inputElement.value;
-        
-        // localStorage에 저장
-        localStorage.setItem('diary_entry', content);
-        
-        // 저장 성공 피드백 토스트 호출
-        showToast();
+        const content = inputElement.value.trim();
+        if (!content) return;
+
+        let entries = getEntriesFromStorage();
+
+        if (currentEditingId) {
+          // 기존 항목 수정
+          const index = entries.findIndex(item => item.id === currentEditingId);
+          if (index !== -1) {
+            entries[index].content = content;
+            entries[index].updatedAt = Date.now();
+            saveEntriesToStorage(entries);
+            showToast('일기가 수정되었습니다.');
+          }
+        } else {
+          // 새 항목 추가
+          const newEntry = {
+            id: 'entry_' + Date.now(),
+            dateStr: getFormattedDate(),
+            content: content,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          entries.unshift(newEntry);
+          saveEntriesToStorage(entries);
+          currentEditingId = newEntry.id;
+          modeIndicator.classList.add('show');
+          saveButtonText.textContent = '수정 완료';
+          journalTitleText.textContent = '일기 수정';
+          showToast('새 일기가 저장되었습니다.');
+        }
+
+        updateBadgeCount();
+        renderEntriesList();
       });
+
+      // 초기화 로직 실행
+      migrateLegacyData();
+      updateBadgeCount();
+
+      // 만약 저장된 일기가 있다면 가장 최신 일기 자동 로드
+      const initialEntries = getEntriesFromStorage();
+      if (initialEntries.length > 0) {
+        loadDiaryEntry(initialEntries[0].id);
+      } else {
+        updateCharCounter();
+      }
     });
   </script>
 </body>
